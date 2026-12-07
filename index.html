@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Necton">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Necton Sentinela</title>
+<style>
+:root{
+  --bg:#0a1220; --panel:#111c2e; --panel2:#0d1626; --line:#1d2b42; --field:#08101c;
+  --txt:#e8eef7; --mut:#7f90a8; --cy:#19e3ff; --cy-d:#0b8fa3; --red:#ff4a3d; --org:#ff9f1c;
+  --grn:#22d37a; --blue:#2aa7ff;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:40px;background:
+  radial-gradient(900px 400px at 80% -10%,#10304a55,transparent),var(--bg)}
+.app{max-width:760px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.mono{font-family:var(--mono)}
+
+/* header */
+header{padding:16px 14px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px 14px;align-items:center}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo{width:112px;height:65px;overflow:hidden;background:#000;border:2px solid #cfe9f3;border-radius:6px;display:grid;place-items:center;box-shadow:0 0 14px #19e3ff40}
+.brand h1{font-size:18px;letter-spacing:.5px;font-weight:700}
+.brand p{font-family:var(--mono);font-size:10px;letter-spacing:.8px;color:var(--mut);margin-top:3px;text-transform:uppercase;line-height:1.35}
+.btn-reg{grid-column:1/-1;justify-self:start;background:var(--cy);color:#02222a;font-family:var(--mono);font-weight:700;letter-spacing:.8px;font-size:13px;padding:11px 16px;border-radius:3px;display:flex;gap:8px;align-items:center;box-shadow:0 0 18px #19e3ff40}
+
+/* tabs */
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#2a3a52 transparent}
+.tab{flex:none;display:flex;gap:8px;align-items:center;padding:12px 14px;font-family:var(--mono);font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab svg{width:15px;height:15px}
+.tab sup{font-size:9px;opacity:.6;vertical-align:baseline}
+.tab.on{color:var(--cy);border-color:var(--cy);background:#19e3ff12}
+main{padding:14px}
+section{display:none}section.on{display:block}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.card h2 svg{width:16px;height:16px;color:var(--cy)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.sub{font-family:var(--mono);font-size:11px;color:var(--mut);margin:5px 0 12px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;padding:6px 10px;border:1px solid var(--line);border-radius:3px;color:var(--mut)}
+.chip.on{color:var(--cy);border-color:var(--cy-d);background:#19e3ff18}
+.chip.add{color:var(--cy);border-color:var(--cy-d);background:#19e3ff12;display:flex;gap:6px;align-items:center}
+.filt-ico{width:16px;height:16px;color:var(--mut)}
+
+/* tables */
+.tw{overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#2a3a52 transparent;padding-bottom:6px}
+table{border-collapse:collapse;width:100%;min-width:max-content}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:500;text-align:left;padding:12px 12px;white-space:nowrap}
+td{padding:12px;font-size:13px;border-top:1px solid var(--line);vertical-align:middle}
+td.n{color:var(--mut);font-family:var(--mono);font-size:11px}
+td.b{font-weight:600}
+td.m{color:var(--mut)}
+td.w{min-width:170px;max-width:210px;line-height:1.35}
+td.wrap{min-width:120px}
+td.date{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+td.cost{text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap;line-height:1.2}
+tbody tr:hover{background:#ffffff05}
+.empty{padding:22px;text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px}
+
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:3px;border:1px solid;white-space:nowrap}
+.t-baixo{color:var(--grn);background:#22d37a1a;border-color:#22d37a55}
+.t-mod{color:var(--org);background:#ff9f1c1f;border-color:#ff9f1c66}
+.t-alto{color:#ff7a2e;background:#ff7a2e1f;border-color:#ff7a2e66}
+.t-crit{color:var(--red);background:#ff4a3d1f;border-color:#ff4a3d66}
+.t-cy{color:var(--cy);background:#19e3ff14;border-color:#19e3ff4d}
+.t-and{color:var(--cy);background:#19e3ff14;border-color:#19e3ff4d}
+.t-pla{color:var(--mut);background:#ffffff0a;border-color:#ffffff22}
+.t-ok{color:var(--grn);background:#22d37a1a;border-color:#22d37a55}
+.t-wr{color:var(--org);background:#ff9f1c1f;border-color:#ff9f1c66}
+.t-bad{color:var(--red);background:#ff4a3d1f;border-color:#ff4a3d66}
+.acts{display:flex;gap:14px;white-space:nowrap}
+.ib{width:18px;height:18px;display:block}
+.ib.e{color:var(--cy)}.ib.d{color:var(--red)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;position:relative}
+.stat .l{font-family:var(--mono);font-size:10px;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;padding-right:24px}
+.stat svg{position:absolute;right:12px;top:12px;width:16px;height:16px}
+.stat .v{font-family:var(--mono);font-size:28px;font-weight:700;margin:8px 0 2px;display:flex;align-items:flex-end;gap:6px;line-height:1}
+.stat .v i{width:7px;height:7px;border-radius:50%;margin-bottom:5px;box-shadow:0 0 8px currentColor;background:currentColor}
+.stat .s{font-family:var(--mono);font-size:10.5px;color:var(--mut)}
+
+.sync .hd{display:flex;justify-content:space-between;align-items:center}
+.live{font-family:var(--mono);font-size:10.5px;color:var(--grn);display:flex;gap:5px;align-items:center}
+.live svg{width:13px;height:13px;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sync ul{list-style:none;margin-top:12px;padding:0}
+.sync li{display:flex;justify-content:space-between;font-size:12.5px;border-left:1px solid var(--line);padding:2px 0 6px 10px;font-family:var(--mono)}
+.sync li span:last-child{color:var(--mut)}
+
+/* plan header */
+.planbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.cost{font-family:var(--mono);font-size:11.5px;padding:9px 12px;background:var(--field);border:1px solid var(--line);border-radius:3px;color:var(--mut)}
+.cost b{color:var(--grn);margin-left:6px}
+.hier{font-size:11px;color:var(--cy);background:#19e3ff12;border:1px solid #19e3ff40;padding:3px 8px;border-radius:3px;font-family:var(--mono);white-space:nowrap}
+
+/* charts */
+.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--mut)}
+.legend{display:flex;gap:16px;justify-content:center;font-family:var(--mono);font-size:11px;margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:8px;margin-right:6px}
+.cwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:#0b1424ee;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-family:var(--mono);font-size:11px;line-height:1.5;display:none;z-index:3;white-space:nowrap;box-shadow:0 6px 20px #0008}
+
+/* modal */
+.ov{position:fixed;inset:0;background:#02060cc0;backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:18px 12px;z-index:50;overflow:auto}
+.ov.on{display:flex}
+.modal{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 20px 60px #000a}
+.modal .mh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.modal h3{font-size:15px;font-weight:600}
+.modal .ms{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:4px;line-height:1.4}
+.x{font-size:22px;color:var(--mut);line-height:1;padding:0 4px}
+label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+label em{color:var(--red);font-style:normal}
+input,select,textarea{width:100%;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:3px;padding:11px 12px;font:inherit;font-size:14px;outline:none}
+input::placeholder,textarea::placeholder{color:#6d7d93}
+input:focus,select:focus,textarea:focus{border-color:var(--cy-d);box-shadow:0 0 0 2px #19e3ff22}
+textarea{min-height:68px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ro{border-radius:3px;padding:11px 12px;font-family:var(--mono);font-size:13px;border:1px solid}
+.ro.ac{background:var(--field);border-color:var(--line);font-size:12.5px}
+.ro.ac small{display:block;color:var(--mut);font-size:10px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.meta{display:flex;gap:16px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:3px;font-family:var(--mono);font-size:11px;color:var(--mut);flex-wrap:wrap}
+.meta svg{width:13px;height:13px;color:var(--cy);vertical-align:-2px;margin-right:4px}
+.mf{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.b1{padding:11px 18px;background:#1a2638;border:1px solid var(--line);border-radius:3px;font-size:14px}
+.b2{padding:11px 18px;background:var(--cy);color:#02222a;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.6px;border-radius:3px;display:flex;gap:8px;align-items:center}
+.b2 svg{width:15px;height:15px}
+.small-add{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--cy);border:1px solid var(--cy-d);background:#19e3ff12;padding:8px 12px;border-radius:3px}
+.tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:6px 14px 0}
+.tools button{font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);padding:8px 12px;border-radius:3px}
+.tools button:hover{color:var(--cy);border-color:var(--cy-d)}
+.tag svg{width:11px;height:11px;vertical-align:-2px;margin-right:4px}
+.evt{font-family:var(--mono);font-size:11.5px;color:var(--cy);white-space:nowrap;line-height:1.35}
+#trialBar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#19e3ff12;border:1px solid #19e3ff40;border-radius:6px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+#trialBar.warn{background:#ff9f1c1a;border-color:#ff9f1c66}
+#trialBar button{font-family:var(--mono);font-size:11px;color:var(--cy);border:1px solid var(--cy-d);padding:6px 10px;border-radius:3px;white-space:nowrap}
+.paywall{position:fixed;inset:0;z-index:95;background:radial-gradient(900px 500px at 70% -10%,#10304a88,transparent),var(--bg);display:none;overflow:auto;padding:26px 14px}
+.paywall.on{display:block}
+.pbox{max-width:420px;margin:0 auto;text-align:center}
+.pbox .lock{width:54px;height:54px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;background:#ff9f1c1a;border:1px solid #ff9f1c66;color:var(--org)}
+.pbox .lock svg{width:26px;height:26px}
+.pbox h2{font-size:21px;line-height:1.25}
+.pbox p{color:var(--mut);font-size:14px;line-height:1.6;margin:12px 0}
+.pbox .price{border:1px solid var(--cy-d);background:#19e3ff10;border-radius:8px;padding:14px;margin:16px 0}
+.pbox .price b{font-family:var(--mono);font-size:34px;color:var(--cy);display:block}
+.pbox .price span{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.pbox .qr{background:#fff;padding:12px;border-radius:8px;display:inline-block;margin-top:6px}
+.pbox .qr img{width:220px;height:220px;display:block}
+.pbox textarea.pixcode{font-family:var(--mono);font-size:11px;height:92px;margin-top:10px;resize:none}
+.pbox .perr{color:#ff8a80;font-size:13px;margin-top:12px;line-height:1.45}
+.pbox .wait{display:flex;gap:8px;justify-content:center;align-items:center;font-family:var(--mono);font-size:12px;color:var(--mut);margin:14px 0 4px}
+.pbox .wait i{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--cy);border-radius:50%;animation:spin 1s linear infinite}
+.pbox .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pbox .lk{color:var(--cy);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:14px;display:inline-block}
+.pm-i.pay svg{color:var(--grn)}
+.app[hidden]{display:none}
+[hidden]{display:none!important}
+.ov{z-index:100!important}
+.pbtn{align-self:start;width:40px;height:40px;border-radius:50%;border:2px solid var(--cy-d);background:#0d2230;color:var(--cy);font-family:var(--mono);font-weight:700;font-size:14px;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 12px #19e3ff30;padding:0}
+.pbtn img,.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pbtn[aria-expanded=true]{background:#10384a}
+.pmenu{position:absolute;right:14px;top:62px;width:260px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 40px #000b;z-index:40;display:none;overflow:hidden}
+.pmenu.on{display:block}
+header{position:relative}
+.pm-h{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
+.pav{width:44px;height:44px;border-radius:50%;background:#0d2230;border:2px solid var(--cy-d);color:var(--cy);display:grid;place-items:center;font-family:var(--mono);font-weight:700;overflow:hidden;flex:none}
+.pm-n{font-weight:600;font-size:14px;word-break:break-word}
+.pm-e{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:2px;word-break:break-all}
+.pm-p{display:inline-block;margin-top:6px}
+.pm-i{display:flex;gap:10px;align-items:center;width:100%;padding:13px 14px;font-size:14px;text-align:left}
+.pm-i:hover{background:#ffffff08}
+.pm-i svg{width:16px;height:16px;color:var(--cy)}
+.pm-i.out{color:#ff8a80;border-top:1px solid var(--line)}.pm-i.out svg{color:var(--red)}
+.pm-x{font-family:var(--mono);font-size:10px;color:var(--mut);padding:0 14px 12px;line-height:1.4}
+/* login */
+.login{position:fixed;inset:0;z-index:90;background:radial-gradient(900px 500px at 70% -10%,#10304a88,transparent),var(--bg);display:none;overflow:auto;padding:22px 14px}
+.login.on{display:block}
+.lbox{max-width:400px;margin:0 auto}
+.lbox .lg{width:210px;max-width:70%;margin:6px auto 4px;display:block;border-radius:6px}
+.lbox h2{text-align:center;font-size:18px;margin:6px 0 4px}
+.lbox .lsub{text-align:center;font-family:var(--mono);font-size:11px;color:var(--mut);margin-bottom:18px;line-height:1.5}
+.gbtn{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;font-weight:600;font-size:14px;padding:12px;border-radius:4px}
+.gbtn svg{width:18px;height:18px}
+.or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--mut);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:4px}
+.seg button{padding:10px;font-family:var(--mono);font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.seg button.on{background:#19e3ff18;color:var(--cy)}
+.pw{position:relative}.pw input{padding-right:44px}
+.pw button{position:absolute;right:4px;top:0;bottom:0;width:40px;color:var(--mut)}
+.pw svg{width:18px;height:18px;margin:auto;display:block}
+.full{width:100%;justify-content:center;margin-top:18px;padding:13px}
+.lnk{display:block;margin:14px auto 0;color:var(--cy);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#lmsg{margin-top:14px;font-size:13px;line-height:1.45;text-align:center;min-height:0}
+#lmsg.err{color:#ff8a80}#lmsg.ok{color:var(--grn)}
+.demo{margin-top:22px;border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--mut)}
+.toast{z-index:120!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0e2a35;border:1px solid var(--cy-d);color:var(--txt);padding:10px 16px;border-radius:4px;font-family:var(--mono);font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="app" hidden>
+<header>
+  <div class="logo"><img alt="Necton Sentinela Brasil" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEuAggDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8/wCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKmtbeS7vYbWEAySusaj1JOB/Ooalt5pLa5juIX2yRuHVh2IOQaEJ3tofR+l/AzwjbaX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WOQM4puaM1hVrOo7tJemh6OBwMMHFxjKUr/zNv8AM9f8TfEPw4nwct/B/heS6aQxpBK8kPljYOXPXksf5mvIT1pMn1opVasqjTl00HgsDSwcZRpfabk76tt7iivYH+IvhvWfgh/wjGutd/2mlv5SMkO9d6H9227PoAD+NePUZPrTp1ZU7266Bi8BSxTg6m8GpK3dCmkoorI7AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACt/RdL0ifw7qWratJehbWSGJI7XYCxfdyd3YbawK7bwjLfReBfEDafpcWoyme1BhktftAAzJztwfbn3qo7mGIk4w07r8yjLomg3/ha/1XQ7rUElsPLaeC9RMMjttBV17gkcEcjp0rmD1r0ZZdY1HwTrFnrugw6Rp0MX2qOeG0+x7rheEQjA8zOSNvOOvGK85PWnO3QWHlJ8yl0fr07nRaVpWhHwlNrWsyah8t4tqkdns5yhYklvpTrvRtCuvDNzrGg3l7us3Rbi2vUUNtc4V0ZTg88EEZq7pV/aWPwvm+2aRb6gsmqrtWd3UIRCeRsIPOaseILi2vvAltd+GbSGw0wuq6lZRAs0dwM7WZySzIQTt7A5HWnZWMOeftLa776W9Pn+ZwprW8OaRHrOvx2tzMbe0RWmurgDPlQoMu31xwPcisrrXcadHoei+AWj1me/gu9a2uv2SJXZLZGPDbmHDuM/RBUwV2dGIm4xtHd6f16HO+JNHj0XXXtrac3FnIqz2s5GPNhcZRvrjg+4NZA612+qR6LrPgGIaLPfz3Oi5Mn2uJUY28j9trHhHP/j9cTjmiWjHh5uUbS3Wn9eu50ltoukWnhW11zW5b51vJpIoILPapAjxuZnYEdWGABWVqsWkxzo2j3NzNCyAkXMYR42z904JDfUflXQaFN4u0/wAMCawsI9U0aeQ77WSBbuNXHGWTkxkjvxkVH4x0+zg0/SdRj0n+x7y9jkafTwW2qFYBZFDEsobng+mRwappW0MYVGqvLJ3u3az/AAa6HJjrWv4j0mHRdaWygkeRTbwTbn65eJXI/NqyB1rp/Hn/ACNq/wDXlaf+k6VC2N5SftIr1/Q5+ygW51G3t3JCySKhI7AkCrOt2Eel+JNQ02J2dLa5khVm6sFYgE/lUekjOv2I9biP/wBCFb3izQtabx5rLJo9+ytfTFSLdyCC5wQcU0tAc7VFFvocrRTmUo5R1KsDggjBBptSahRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABU9veXVoSbW5mhJ6mNyufyNQUUA1fcsXF/e3YUXV3POF6ebIXx+ZqvRRQJK2iHeY+zZuO3OdueM+tKJZFRkViFbhgDwfrTKKBhmnvLJIF3uzbRtGSTgelMooAcsjoCFYjIwcHGRTc0UUAWLW+vLGbzbK6ntnxjdDIUP5g0ye5uLqdp7maSaVuWeRizH6k1FRQKyvcKe8jyNukYscAZJyeKZRQMUEhgR1FXhresBdq6rfAegnf8AxqhRRcTSe45nZ2LMSSeST3ptFFAwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z"></div>
+  <div class="brand"><h1>NECTON SENTINELA</h1><p>Plataforma de diagnóstico · riscos<br>ocupacionais · conformidade eSocial</p></div>
+  <button class="pbtn" id="btnProfile" aria-label="Perfil" aria-haspopup="true" aria-expanded="false"></button>
+  <div class="pmenu" id="pmenu" role="menu"></div>
+  <button class="btn-reg" id="btnReg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>REGISTRO</button>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <!-- GRO -->
+  <section id="s-gro" class="on">
+    <div class="card">
+      <h2><span class="dot"></span>INVENTÁRIO DE RISCOS · GRO</h2>
+      <div class="sub" id="groSub"></div>
+      <div class="chips" id="groChips"></div>
+      <div class="tw"><table id="groTable"></table></div>
+    </div>
+    <div class="stats" id="groStats"></div>
+    <div class="card sync">
+      <div class="hd"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>SYNC ACTIVITY</h2>
+        <span class="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M3 21v-5h5M21 3v5h-5"/></svg>LIVE</span></div>
+      <ul id="syncList"></ul>
+    </div>
+  </section>
+
+  <!-- PLANO -->
+  <section id="s-plano">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M12 7h9M12 14h9M3 20h.01M12 20h9"/></svg>PLANO DE AÇÃO (NR-1.5.5.2)</h2>
+      <div class="sub" id="planSub"></div>
+      <div class="planbar"><div class="cost">Custo Total:<b id="planCost"></b></div><button class="small-add" data-add="plano">+ Adicionar</button><button class="small-add" data-pdf="plano"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> PDF</button></div>
+      <div class="tw"><table id="planTable"></table></div>
+    </div>
+  </section>
+
+  <!-- INDICADORES -->
+  <section id="s-ind">
+    <div class="planbar" style="margin-bottom:12px"><button class="small-add" data-pdf="ind"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> PDF</button></div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>TAXA DE FREQUÊNCIA (TF) &amp; GRAVIDADE (TG)</h2>
+      <div class="cwrap" style="margin-top:10px"><svg id="ch1" class="chart" viewBox="0 0 340 250"></svg><div class="tip" id="tip1"></div></div>
+      <div class="legend"><span style="color:var(--cy)"><i style="background:var(--cy)"></i>Taxa de Frequência</span><span style="color:var(--red)"><i style="background:var(--red)"></i>Taxa de Gravidade</span></div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>INSPEÇÕES &amp; TREINAMENTOS (PROATIVOS)</h2>
+      <div class="cwrap" style="margin-top:10px"><svg id="ch2" class="chart" viewBox="0 0 340 250"></svg><div class="tip" id="tip2"></div></div>
+      <div class="legend"><span style="color:var(--blue)"><i style="background:var(--blue)"></i>Inspeções Realizadas</span><span style="color:var(--grn)"><i style="background:var(--grn)"></i>Horas de Treinamento</span></div>
+    </div>
+  </section>
+
+  <!-- TREINAMENTOS -->
+  <section id="s-trein">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>MATRIZ DE CAPACITAÇÃO E TREINAMENTOS</h2>
+      <div class="sub" id="trSub"></div>
+      <div class="planbar"><button class="small-add" data-add="trein">+ Adicionar</button><button class="small-add" data-pdf="trein"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> PDF</button></div>
+      <div class="tw"><table id="trTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ESOCIAL -->
+  <section id="s-eso">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 14l2 2 4-4"/></svg>LAUDOS TÉCNICOS E EVENTOS ESOCIAL (S-2220 / S-2240)</h2>
+      <div class="sub" id="esoSub"></div>
+      <div class="planbar"><button class="small-add" data-add="eso">+ Adicionar</button><button class="small-add" data-pdf="eso"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> PDF</button></div>
+      <div class="tw"><table id="esoTable"></table></div>
+    </div>
+  </section>
+</main>
+<div class="tools">
+  <button id="bPdfTab">PDF desta aba</button>
+  <button id="bPdfAll">PDF completo (todas as abas)</button>
+  <button id="bReset">Restaurar exemplo</button>
+</div>
+</div>
+
+<div class="login" id="login"><div class="lbox">
+  <img class="lg" id="loginLogo" alt="Necton Sentinela Brasil">
+  <h2 id="lTitle">Acesse sua conta</h2>
+  <div class="lsub">Entre com seu e-mail e senha para acessar a plataforma. Primeira vez? Clique em Criar conta.</div>
+  <button class="gbtn" id="bGoogle" type="button"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Continuar com Google</button>
+  <div class="or"><span>ou com e-mail</span></div>
+  <div class="seg"><button type="button" data-lt="in" class="on">Entrar</button><button type="button" data-lt="up">Criar conta</button></div>
+  <form id="fLogin" novalidate>
+    <div id="rowNome" hidden><label>Nome completo</label><input name="nome" autocomplete="name" placeholder="ex: Maria Silva"></div>
+    <label>E-mail</label><input name="email" type="email" autocomplete="email" placeholder="voce@empresa.com">
+    <label>Senha</label><div class="pw"><input name="senha" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"><button type="button" id="eye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div id="rowConf" hidden><label>Confirmar senha</label><input name="conf" type="password" autocomplete="new-password"></div>
+    <button class="b2 full" id="lSubmit">ENTRAR</button>
+    <button type="button" class="lnk" id="bForgot">Esqueci minha senha</button>
+  </form>
+  <div id="lmsg" role="status"></div>
+  <div class="demo" id="demoNote" hidden></div>
+</div></div>
+<div class="paywall" id="paywall"><div class="pbox" id="pbox"></div></div>
+<!-- modals -->
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=n=>'R$ '+Number(n||0).toLocaleString('pt-BR');
+const fmtD=iso=>{if(!iso)return '—';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`};
+const todayISO=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const daysAgo=iso=>Math.max(0,Math.round((Date.now()-new Date(iso+'T12:00:00'))/864e5));
+const ICON={
+ edit:'<svg class="ib e" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+ del:'<svg class="ib d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4.5a3.5 3.5 0 0 1 0 7M22 21c0-3-1.5-5-4-5.7"/></svg>'
+};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- state ---------- */
+const seed=()=>({
+ gro:[{id:1,setor:'Engenheiro elétrico',cargo:'',exp:1,perigo:'',grupo:'Físico',agravo:'',tipo:'Qualitativa',medidas:'',sev:2,prob:2,acao:'Planejar medidas de controle',esocial:'',limite:'',valor:'',insal:'Não',apos:'Não',ca:'',reg:new Date(Date.now()-14*864e5).toISOString().slice(0,10)}],
+ plano:[
+  {id:1,setor:'Produção / GHE 02',risco:'Prensa P-01 sem proteção',medida:'Adequação do sistema de proteção fixa da Prensa P-01 (NR 12)',hier:'Engenharia / EPC',resp:'Coordenação de SST',ini:'2026-10-07',lim:'2026-10-15',status:'Em Andamento',custo:25000},
+  {id:2,setor:'Manutenção / GHE 05',risco:'Risco Elétrico / Arco',medida:'Implantação do procedimento LOTO (Lockout/Tagout)',hier:'Controle Administrativo',resp:'Engenharia Elétrica / SST',ini:'',lim:'2026-10-30',status:'Em Andamento',custo:5000},
+  {id:3,setor:'Almoxarifado / GHE 04',risco:'Levantamento de Cargas',medida:'Aquisição de mesa elevatória hidráulica ajustável',hier:'Engenharia / Ergonomia',resp:'Logística / SST',ini:'',lim:'2026-11-10',status:'Planejado',custo:8500},
+  {id:4,setor:'Oficina / GHE 01',risco:'Ruído Contínuo',medida:'Enclausuramento acústico do compressor de ar',hier:'Engenharia / EPC',resp:'Engenharia de Manutenção',ini:'',lim:'2026-11-30',status:'Planejado',custo:15000},
+  {id:5,setor:'Laboratório / GHE 03',risco:'Vapores Orgânicos',medida:'Instalação de capela de exaustão com filtro ativado',hier:'Engenharia / EPC',resp:'Gerência Industrial',ini:'',lim:'2026-12-20',status:'Planejado',custo:18000}],
+ trein:[
+  {id:1,nr:'NR-10 · Eletricidade',carga:'40h',period:'Bienal',ultimo:'',venc:'2026-09-01'},
+  {id:2,nr:'NR-12 · Máquinas',carga:'16h',period:'Anual',ultimo:'',venc:'2026-11-15'},
+  {id:3,nr:'NR-35 · Trabalho em Altura',carga:'8h',period:'Bienal',ultimo:'',venc:'2027-01-20'},
+  {id:4,nr:'NR-06 · EPI',carga:'4h',period:'Admissional',ultimo:'',venc:'2027-05-10'},
+  {id:5,nr:'NR-05 · CIPA',carga:'20h',period:'Anual',ultimo:'',venc:'2028-02-01'}],
+ eso:[
+  {id:1,doc:'Prontuário NR-10 e PIE',evento:'',resp:'Eng. Eletricista',art:'ART-2025-1102',emissao:'',rev:'2026-11-02',status:'A Revisar'},
+  {id:2,doc:'PCMSO - Controle Médico de Saúde Ocupacional',evento:'S-2220',resp:'Dra. Maria Silva (CRM-RJ)',art:'CRM-123456',emissao:'',rev:'2027-01-15',status:'Vigente'},
+  {id:3,doc:'LTCAT - Laudo das Condições Ambientais',evento:'S-2240',resp:'Eng. Modesto Guedes',art:'ART-2026-0918',emissao:'',rev:'2027-09-19',status:'Atualizado'},
+  {id:4,doc:'PGR - Programa de Gerenciamento de Riscos',evento:'GRO / S-2240',resp:'Eng. Modesto Guedes',art:'ART-2026-0919',emissao:'',rev:'2027-09-19',status:'Atualizado'},
+  {id:5,doc:'AEP / AET - Análise Ergonômica do Trabalho',evento:'GRO / S-2240',resp:'Ergonomista Certificado',art:'ART-2026-0312',emissao:'',rev:'2028-03-12',status:'Vigente'}],
+ log:[{id:1,texto:'Engenheiro elétrico',ts:Date.now()-14*864e5}]
+});
+
+/* =====================================================================
+   CAMADA DE DADOS  (API)
+   Hoje: localStorage.  Com SUPABASE_URL/KEY preenchidos (bloco de
+   autenticação, mais abaixo) os dados vão para as tabelas do Supabase
+   (crie-as com necton-sentinela-supabase.sql).
+   Para ligar a OUTRO banco, defina API_BASE
+   com a URL do seu servidor. O app passa a chamar, para cada coleção
+   (gro | plano | trein | eso | log):
+     GET    {API_BASE}/{colecao}        -> [ {id, ...}, ... ]
+     POST   {API_BASE}/{colecao}        -> corpo = registro; responde com o registro (com id)
+     PUT    {API_BASE}/{colecao}/{id}   -> corpo = registro completo
+     DELETE {API_BASE}/{colecao}/{id}   -> 204
+   ===================================================================== */
+const API_BASE='';            // ex.: 'https://meu-servidor.com/api'
+const COLS=['gro','plano','trein','eso','log'];
+const IND={meses:['Jan','Fev','Mar','Abr','Mai','Jun'],tf:[100,100,180,0,100,0],tg:[0,480,0,0,0,0],insp:[3,4,4,3,5,6],horas:[18,30,18,33,22,36]};
+const LSK='necton-sentinela-db-v2';
+const Local={
+ cache:null,
+ key(){return LSK+'-'+(typeof USER!=='undefined'&&USER?USER.id:'anon')},
+ db(){if(!this.cache){try{const d=JSON.parse(localStorage.getItem(this.key()));if(d&&d.gro)this.cache=d}catch(e){}if(!this.cache)this.cache=seed()}return this.cache},
+ save(d){this.cache=d;try{localStorage.setItem(this.key(),JSON.stringify(d))}catch(e){}}
+};
+const http=async(m,u,b)=>{const r=await fetch(API_BASE+u,{method:m,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return r.status===204?null:r.json()};
+const sameId=(a,b)=>String(a)===String(b);
+/* --- conversão app <-> tabelas do Supabase --- */
+const DATEF=['ini','lim','ultimo','venc','emissao','rev','reg'];
+const toDb=o=>{const r={};for(const k in o){if(k==='id'||k==='user_id'||k==='created_at')continue;r[k]=(o[k]===''&&DATEF.includes(k))?null:o[k]}return r};
+const fromDb=r=>{const o={};for(const k in r){if(k==='user_id'||k==='created_at')continue;o[k]=r[k]===null?'':r[k]}return o};
+const sbOk=({data,error})=>{if(error)throw new Error(error.message);return data};
+const isSb=()=>typeof AUTH!=='undefined'&&AUTH.mode==='supabase';
+const isPhp=()=>typeof AUTH!=='undefined'&&AUTH.mode==='php';
+async function php(method,r,{a,id,body}={}){
+ const q=new URLSearchParams({r});if(a)q.set('a',a);if(id!=null)q.set('id',id);
+ let res;try{res=await fetch(API_PHP+'?'+q,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:body!==undefined?JSON.stringify(body):undefined})}catch(e){throw new Error('Sem conexão com o servidor.')}
+ let txt='';try{txt=await res.text()}catch(e){}
+ let j=null;try{j=JSON.parse(txt)}catch(e){}
+ const peek=txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,200);
+ if(!res.ok){const err=new Error((j&&j.erro)||(res.status===404?'Arquivo da API não encontrado (erro 404). Confira se a pasta "api" está ao lado do index.html.':'Erro '+res.status+(peek?': '+peek:'')));err.status=res.status;
+  if(res.status===401&&USER&&r!=='auth'){USER=null;showLogin();toast('Sessão expirada. Entre novamente.')}
+  throw err}
+ if(j===null)throw new Error('O servidor não respondeu como esperado'+(peek?': '+peek:' (resposta vazia)')+'. Verifique se o PHP está rodando e se a versão é 7.4 ou mais nova.');
+ return j;
+}
+const API={
+ list:async c=>isSb()?sbOk(await sb.from(c).select('*').order('id')).map(fromDb):isPhp()?(await php('GET',c)).map(fromDb):API_BASE?http('GET','/'+c):JSON.parse(JSON.stringify(Local.db()[c]||[])),
+ create:async(c,o)=>{if(isPhp())return fromDb(await php('POST',c,{body:toDb(o)}));if(isSb())return fromDb(sbOk(await sb.from(c).insert(toDb(o)).select().single()));if(API_BASE)return http('POST','/'+c,o);const d=Local.db();d[c]=d[c]||[];o={...o,id:Math.max(0,...d[c].map(x=>+x.id||0))+1};d[c].push(o);Local.save(d);return o},
+ update:async(c,o)=>{if(isPhp())return fromDb(await php('PUT',c,{id:o.id,body:toDb(o)}));if(isSb())return fromDb(sbOk(await sb.from(c).update(toDb(o)).eq('id',o.id).select().single()));if(API_BASE)return http('PUT',`/${c}/${o.id}`,o);const d=Local.db(),i=d[c].findIndex(x=>sameId(x.id,o.id));if(i<0)throw new Error('registro não encontrado');d[c][i]=o;Local.save(d);return o},
+ remove:async(c,id)=>{if(isPhp()){await php('DELETE',c,{id});return null}if(isSb()){sbOk(await sb.from(c).delete().eq('id',id));return null}if(API_BASE)return http('DELETE',`/${c}/${id}`);const d=Local.db();d[c]=d[c].filter(x=>!sameId(x.id,id));Local.save(d);return null}
+};
+const S={gro:[],plano:[],trein:[],eso:[],log:[]};
+let FILTRO='Todos';
+
+/* ---------- risk logic ---------- */
+const nivel=(s,p)=>s*p;
+function classe(n){
+ if(n<=2)return{t:'Baixo',c:'t-baixo',a:'Manter controles atuais e monitorar'};
+ if(n<=4)return{t:'Moderado',c:'t-mod',a:'Planejar medidas de controle'};
+ if(n<=6)return{t:'Alto',c:'t-alto',a:'Implementar medidas em curto prazo'};
+ return{t:'Crítico',c:'t-crit',a:'Ação imediata · paralisar atividade'};
+}
+const GRUPOS=['Físico','Químico','Biológico','Ergonômico','Acidentes'];
+
+/* ---------- tabs ---------- */
+const TABS=[['gro','GRO',ICON.shield,()=>S.gro.length],['plano','Plano de Ação','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M12 7h9M12 14h9M3 20h.01M12 20h9"/></svg>',()=>S.plano.length],['ind','Indicadores','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>',()=>'03'],['trein','Treinamentos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>',()=>S.trein.length],['eso','eSocial','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></svg>',()=>S.eso.length]];
+let tab='gro';
+function renderTabs(){
+ $('#tabs').innerHTML=TABS.map(([id,l,ic,n])=>`<button class="tab ${id===tab?'on':''}" data-tab="${id}">${ic}${l} <sup>${String(n()).padStart(2,'0')}</sup></button>`).join('');
+ $$('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;renderTabs();if(tab==='ind')drawCharts();b.scrollIntoView({inline:'center',block:'nearest'})});
+
+/* ---------- GRO ---------- */
+function renderGro(){
+ const f=FILTRO, list=S.gro.filter(r=>f==='Todos'||r.grupo===f);
+ $('#groSub').textContent=`Matriz de Risco · Severidade × Probabilidade · ${S.gro.length} item(ns)`;
+ $('#groChips').innerHTML='<svg class="filt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></svg>'+
+  ['Todos',...GRUPOS].map(g=>`<button class="chip ${g===f?'on':''}" data-f="${g}">${g}</button>`).join('')+
+  '<button class="chip add" data-add="gro"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>Adicionar item</button><button class="chip add" data-pdf="gro">'+`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>`+' PDF</button>';
+ const head=['Item','Setor / Processo','Cargo / GHE','Nº Exp.','Perigo / Fonte','Grupo','Agravo','Tipo','Medidas de controle','Sev','Prob','Nível · Classificação','Ação requerida','eSocial (T.24)','Limite de tolerância','Valor medido','Insal./Peric.','Aposent. esp.','CA EPI / EPC','Registro',''];
+ $('#groTable').innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+ (list.length?list.map((r,i)=>{const n=nivel(r.sev,r.prob),c=classe(n),d=v=>v?esc(v):'<span style="color:var(--mut)">—</span>';
+  return`<tr><td class="n">${i+1}</td><td class="b wrap">${esc(r.setor)}</td><td class="m">${d(r.cargo)}</td><td>${r.exp}</td><td class="wrap">${d(r.perigo)}</td><td>${esc(r.grupo)}</td><td>${d(r.agravo)}</td><td>${esc(r.tipo)}</td><td class="wrap m">${d(r.medidas)}</td><td>${r.sev}</td><td>${r.prob}</td><td><span class="tag ${c.cl||c.c}">${n} · ${c.t}</span></td><td class="m" style="white-space:nowrap">${esc(r.acao)}</td><td>${d(r.esocial)}</td><td>${d(r.limite)}</td><td>${d(r.valor)}</td><td>${esc(r.insal)}</td><td>${esc(r.apos)}</td><td>${d(r.ca)}</td><td class="date">${fmtD(r.reg)}</td><td><div class="acts"><button data-edit="gro:${r.id}" aria-label="Editar">${ICON.edit}</button><button data-del="gro:${r.id}" aria-label="Excluir">${ICON.del}</button></div></td></tr>`}).join(''):`<tr><td colspan="21" class="empty">Nenhum risco neste grupo.</td></tr>`)+'</tbody>';
+ const all=S.gro, crit=all.filter(r=>nivel(r.sev,r.prob)>=7).length, mod=all.filter(r=>{const n=nivel(r.sev,r.prob);return n>=3&&n<=6}).length;
+ const ghes=new Set(all.map(r=>r.setor.trim().toLowerCase())).size, exp=all.reduce((a,r)=>a+(+r.exp||0),0);
+ const st=(l,v,s,col,ic)=>`<div class="stat"><div class="l">${l}</div><span style="color:${col}">${ic.replace('<svg','<svg style="color:'+col+'"')}</span><div class="v" style="color:${col}">${v}<i></i></div><div class="s">${s}</div></div>`;
+ $('#groStats').innerHTML=st('Riscos mapeados',all.length,`Em ${ghes} GHEs`,'var(--cy)',ICON.shield)+st('Riscos críticos',crit,'Ação imediata','var(--red)',ICON.warn)+st('Riscos moderados',mod,'Ações planejadas','var(--org)',ICON.shield)+st('Trab. expostos',exp,'Cobertos pelo PGR','var(--grn)',ICON.users);
+ const rel=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'agora':m<60?m+'min atrás':m<1440?Math.round(m/60)+'h atrás':Math.round(m/1440)+'d atrás'};
+ $('#syncList').innerHTML=[...S.log].sort((a,b)=>b.ts-a.ts).slice(0,5).map(r=>`<li><span>${esc(r.texto)}</span><span>${rel(r.ts)}</span></li>`).join('')||'<li><span>Sem atividade</span><span></span></li>';
+}
+$('#groChips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){FILTRO=b.dataset.f;renderGro()}});
+
+/* ---------- Plano ---------- */
+const hierTag=h=>`<span class="tag t-cy">${esc(h)}</span>`;
+const stTag=s=>`<span class="tag ${s==='Concluído'?'t-ok':s==='Em Andamento'?'t-and':'t-pla'}">${esc(s)}</span>`;
+function renderPlano(){
+ $('#planSub').textContent=`Hierarquia de Controles · EPC / Engenharia / Administrativo · ${S.plano.length} item(ns)`;
+ $('#planCost').textContent=brl(S.plano.reduce((a,r)=>a+(+r.custo||0),0));
+ const head=['Item','Setor / GHE','Risco associado','Medida de prevenção','Hierarquia','Responsável','Prazo inicial','Prazo limite','Status','Custo',''];
+ $('#planTable').innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+ S.plano.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="b w" style="min-width:120px">${esc(r.setor)}</td><td class="m w" style="min-width:120px">${esc(r.risco)}</td><td class="w">${esc(r.medida)}</td><td>${r.hier?hierTag(r.hier):'—'}</td><td class="m w" style="min-width:130px">${esc(r.resp)||'—'}</td><td class="date">${fmtD(r.ini)}</td><td class="date">${fmtD(r.lim)}</td><td>${stTag(r.status)}</td><td class="cost">R$<br>${Number(r.custo||0).toLocaleString('pt-BR')}</td><td><div class="acts"><button data-edit="plano:${r.id}" aria-label="Editar">${ICON.edit}</button><button data-del="plano:${r.id}" aria-label="Excluir">${ICON.del}</button></div></td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- Treinamentos ---------- */
+function trStatus(v){
+ const d=(new Date(v+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5;
+ if(d<0)return['Vencido','t-bad'];if(d<=60)return['A Vencer','t-wr'];return['Válido','t-ok'];
+}
+function renderTrein(){
+ $('#trSub').textContent=`NR aplicáveis · reciclagem e vencimentos · ${S.trein.length} registro(s)`;
+ const head=['NR','Carga horária','Periodicidade','Último treinamento','Vencimento','Status',''];
+ $('#trTable').innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+ S.trein.map(r=>{const[s,c]=trStatus(r.venc);return`<tr><td class="b" style="min-width:160px">${esc(r.nr)}</td><td class="date">${esc(r.carga)}</td><td class="m">${esc(r.period)}</td><td class="date">${fmtD(r.ultimo)}</td><td class="date">${fmtD(r.venc)}</td><td><span class="tag ${c}">${s}</span></td><td><div class="acts"><button data-edit="trein:${r.id}" aria-label="Editar">${ICON.edit}</button><button data-del="trein:${r.id}" aria-label="Excluir">${ICON.del}</button></div></td></tr>`}).join('')+'</tbody>';
+}
+
+/* ---------- eSocial ---------- */
+const ESO_ST={'Vigente':['t-ok','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'],'Atualizado':['t-ok','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'],'A Revisar':['t-wr','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>']};
+function renderEso(){
+ $('#esoSub').textContent=`Documentos, registros profissionais e revisões · ${S.eso.length} registro(s)`;
+ const head=['Documento / Laudo','Evento eSocial','Responsável técnico','ART / Registro','Emissão / Análise','Próxima revisão','Status',''];
+ $('#esoTable').innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+ (S.eso.length?S.eso.map(r=>{const[c,ic]=ESO_ST[r.status]||['t-pla',''];return`<tr><td class="b w" style="min-width:150px">${esc(r.doc)}</td><td><span class="evt">${esc(r.evento).replace(' / ',' /<br>')||'-'}</span></td><td class="m w" style="min-width:110px">${esc(r.resp)||'—'}</td><td class="m date" style="white-space:normal;min-width:90px">${esc(r.art)||'—'}</td><td class="date">${fmtD(r.emissao)}</td><td class="date">${fmtD(r.rev)}</td><td><span class="tag ${c}">${ic}${esc(r.status)||'—'}</span></td><td><div class="acts"><button data-edit="eso:${r.id}" aria-label="Editar">${ICON.edit}</button><button data-del="eso:${r.id}" aria-label="Excluir">${ICON.del}</button></div></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Nenhum documento cadastrado.</td></tr>')+'</tbody>';
+}
+
+/* ---------- charts (SVG) ---------- */
+const NS='http://www.w3.org/2000/svg';
+function axes(svg,max,step,W,H,pl,pr,pt,pb,months){
+ let h='';const ih=H-pt-pb;
+ for(let v=0;v<=max;v+=step){const y=pt+ih-(v/max)*ih;h+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#1d2b42" stroke-dasharray="2 3"/><text x="${pl-6}" y="${y+3}" text-anchor="end">${v}</text>`}
+ const iw=W-pl-pr;months.forEach((m,i)=>{h+=`<text x="${pl+iw*(i+.5)/months.length}" y="${H-pb+16}" text-anchor="middle">${m}</text>`});
+ return h;
+}
+function drawCharts(){
+ const I=IND,W=340,H=250,pl=34,pr=10,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=I.meses.length;
+ // chart 1: bars
+ const max1=600,svg1=$('#ch1'),tip1=$('#tip1');
+ let h=axes(svg1,max1,150,W,H,pl,pr,pt,pb,I.meses);
+ const bw=14,slot=iw/n;
+ I.meses.forEach((m,i)=>{const cx=pl+slot*(i+.5);
+  [[I.tf[i],'var(--cy)',-bw-1],[I.tg[i],'var(--red)',1]].forEach(([v,c,dx])=>{if(v>0){const bh=v/max1*ih;h+=`<rect x="${cx+dx}" y="${pt+ih-bh}" width="${bw}" height="${bh}" fill="${c}" rx="1"/>`}});
+  h+=`<rect data-i="${i}" x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`});
+ svg1.innerHTML=h;
+ bindTip(svg1,tip1,W,i=>`<b>${I.meses[i]}</b><br><span style="color:var(--cy)">Taxa de Frequência : ${I.tf[i]}</span><br><span style="color:var(--red)">Taxa de Gravidade : ${I.tg[i]}</span>`,i=>[pl+slot*(i+.5),pt+30]);
+ // chart 2: smooth lines
+ const max2=36,svg2=$('#ch2'),tip2=$('#tip2');
+ const px=i=>pl+iw*(i)/(n-1), py=v=>pt+ih-(v/max2)*ih;
+ const path=a=>{let d=`M${px(0)},${py(a[0])}`;for(let i=0;i<n-1;i++){const x0=px(i),x1=px(i+1),mx=(x0+x1)/2;d+=` C${mx},${py(a[i])} ${mx},${py(a[i+1])} ${x1},${py(a[i+1])}`}return d};
+ let g=axes(svg2,max2,9,W,H,pl,pr,pt,pb,[]);
+ I.meses.forEach((m,i)=>{g+=`<text x="${px(i)}" y="${H-pb+16}" text-anchor="middle">${m}</text>`});
+ g+=`<path d="${path(I.horas)}" fill="none" stroke="var(--grn)" stroke-width="2"/><path d="${path(I.insp)}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+ g+=`<line id="cur" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#cfe3f5" stroke-width="1" opacity="0"/><circle id="d1" r="4" fill="var(--bg)" stroke="var(--grn)" stroke-width="2" opacity="0"/><circle id="d2" r="4" fill="var(--bg)" stroke="var(--blue)" stroke-width="2" opacity="0"/>`;
+ I.meses.forEach((m,i)=>{g+=`<rect data-i="${i}" x="${px(i)-iw/n/2}" y="${pt}" width="${iw/n}" height="${ih}" fill="transparent"/>`});
+ svg2.innerHTML=g;
+ bindTip(svg2,tip2,W,i=>`<b>${I.meses[i]}</b><br><span style="color:var(--blue)">Inspeções Realizadas : ${I.insp[i]}</span><br><span style="color:var(--grn)">Horas de Treinamento : ${I.horas[i]}</span>`,i=>[px(i),py(Math.max(I.horas[i],I.insp[i]))+10],i=>{
+  const c=svg2.querySelector('#cur');c.setAttribute('x1',px(i));c.setAttribute('x2',px(i));c.setAttribute('opacity',1);
+  [['#d1',I.horas[i]],['#d2',I.insp[i]]].forEach(([s,v])=>{const e=svg2.querySelector(s);e.setAttribute('cx',px(i));e.setAttribute('cy',py(v));e.setAttribute('opacity',1)})},()=>svg2.querySelectorAll('#cur,#d1,#d2').forEach(e=>e.setAttribute('opacity',0)));
+}
+function bindTip(svg,tip,W,html,pos,onShow,onHide){
+ const show=e=>{const r=e.target.closest('[data-i]');if(!r)return;const i=+r.dataset.i;tip.innerHTML=html(i);tip.style.display='block';
+  const sr=svg.getBoundingClientRect(),k=sr.width/W,[x,y]=pos(i);
+  let left=x*k+10;if(left+tip.offsetWidth>sr.width)left=x*k-tip.offsetWidth-10;
+  tip.style.left=Math.max(0,left)+'px';tip.style.top=y*k+'px';onShow&&onShow(i)};
+ svg.onpointermove=svg.onpointerdown=show;
+ svg.onpointerleave=()=>{tip.style.display='none';onHide&&onHide()};
+}
+
+/* ---------- modals ---------- */
+const sel=(opts,v)=>opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
+const SEV=['1 - Leve','2 - Moderada','3 - Grave'], PROB=['1 - Baixa','2 - Média','3 - Alta'];
+const FORMS={
+ gro:{title:'Cadastrar novo perigo no GRO',sub:'Inventário de Riscos · NR-1 · Grupo de Risco · Severidade',
+  fields:r=>{const sv=r?r.sev:2,pb=r?r.prob:2,n=nivel(sv,pb),c=classe(n);return`
+  <label>Setor / Processo</label><input name="setor" placeholder="ex: Usinagem" value="${esc(r?.setor)}" required>
+  <label>Cargo / GHE</label><input name="cargo" placeholder="ex: GHE 06 / Operador" value="${esc(r?.cargo)}">
+  <label>Nº Exp. (trabalhadores)</label><input name="exp" type="number" min="0" value="${r?r.exp:1}">
+  <label>Perigo / Fonte geradora</label><input name="perigo" placeholder="ex: Vapores de Solvente em Tanque" value="${esc(r?.perigo)}">
+  <label>Grupo de risco</label><select name="grupo">${sel(GRUPOS,r?.grupo||'Físico')}</select>
+  <label>Agravo à saúde / Possível lesão</label><input name="agravo" placeholder="ex: PAIR / Dermatose" value="${esc(r?.agravo)}">
+  <label>Tipo de avaliação</label><select name="tipo">${sel(['Qualitativa','Quantitativa'],r?.tipo||'Qualitativa')}</select>
+  <label>Medidas de controle existentes</label><textarea name="medidas" placeholder="ex: Enclausuramento + EPI auditivo (CA 12345)">${esc(r?.medidas)}</textarea>
+  <div class="row2"><div><label>Severidade (1-3)</label><select name="sev">${sel(SEV,SEV[sv-1])}</select></div><div><label>Probabilidade (1-3)</label><select name="prob">${sel(PROB,PROB[pb-1])}</select></div></div>
+  <label>Nível de risco · Classificação</label><div class="ro ${c.c}" id="nv" style="border:1px solid">${n} · ${c.t}</div>
+  <div class="ro ac" style="margin-top:10px"><small>Ação requerida / Diretriz de prevenção</small><span id="ac">${c.a}</span></div>
+  <label>Código eSocial (Tabela 24)</label><input name="esocial" placeholder="ex: 01.01.001" value="${esc(r?.esocial)}">
+  <label>Limite de tolerância (LT / NHO)</label><input name="limite" placeholder="ex: 85 dB(A) / NHO-01" value="${esc(r?.limite)}">
+  <label>Valor medido / Avaliado</label><input name="valor" placeholder="ex: 92,4 dB(A)" value="${esc(r?.valor)}">
+  <label>Insalubridade / Periculosidade</label><select name="insal">${sel(['Não','Insalubridade','Periculosidade'],r?.insal||'Não')}</select>
+  <label>Aposentadoria especial (Art. 57)</label><select name="apos">${sel(['Não','Sim'],r?.apos||'Não')}</select>
+  <label>CA do EPI / Manutenção EPC</label><input name="ca" placeholder="ex: CA 31469" value="${esc(r?.ca)}">
+  <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="clk"></span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gps">GPS indisponível</span></span></div>`},
+  save:(f,r)=>{const sev=+f.sev[0],prob=+f.prob[0];return{...(r||{}),setor:f.setor.trim(),cargo:f.cargo,exp:+f.exp||0,perigo:f.perigo,grupo:f.grupo,agravo:f.agravo,tipo:f.tipo,medidas:f.medidas,sev,prob,acao:classe(sev*prob).a,esocial:f.esocial,limite:f.limite,valor:f.valor,insal:f.insal,apos:f.apos,ca:f.ca,reg:r?.reg||todayISO()}},btn:'Salvar risco'},
+ plano:{title:'Novo item do plano de ação',sub:'NR-1.5.5.2 · Medidas de prevenção e hierarquia de controles',
+  fields:r=>`
+  <label>Setor / GHE <em>*</em></label><input name="setor" placeholder="ex: Oficina / GHE 01" value="${esc(r?.setor)}" required>
+  <label>Risco / Perigo associado <em>*</em></label><input name="risco" placeholder="ex: Ruído contínuo" value="${esc(r?.risco)}" required>
+  <label>Medida de prevenção / Ação recomendada <em>*</em></label><textarea name="medida" placeholder="ex: Enclausuramento acústico da prensa + EPI auditivo" required>${esc(r?.medida)}</textarea>
+  <label>Hierarquia do controle</label><select name="hier"><option value="">— Selecionar —</option>${sel(['Eliminação','Substituição','Engenharia / EPC','Engenharia / Ergonomia','Controle Administrativo','EPI'],r?.hier)}</select>
+  <label>Responsável</label><input name="resp" placeholder="ex: Eng. Segurança" value="${esc(r?.resp)}">
+  <label>Prazo inicial</label><input name="ini" type="date" value="${r?.ini||''}">
+  <label>Prazo limite <em>*</em></label><input name="lim" type="date" value="${r?.lim||''}" required>
+  <label>Status</label><select name="status">${sel(['Planejado','Em Andamento','Concluído'],r?.status||'Planejado')}</select>
+  <label>Custo estimado (R$)</label><input name="custo" type="number" min="0" step="100" value="${r?.custo??''}">`,
+  save:(f,r)=>({...(r||{}),setor:f.setor,risco:f.risco,medida:f.medida,hier:f.hier,resp:f.resp,ini:f.ini,lim:f.lim,status:f.status,custo:+f.custo||0}),btn:'Salvar'},
+ trein:{title:'Novo treinamento',sub:'Matriz de capacitação · NR aplicável e vencimento',
+  fields:r=>`
+  <label>NR / Treinamento <em>*</em></label><input name="nr" placeholder="ex: NR-33 · Espaço Confinado" value="${esc(r?.nr)}" required>
+  <label>Carga horária</label><input name="carga" placeholder="ex: 16h" value="${esc(r?.carga)}">
+  <label>Periodicidade</label><select name="period">${sel(['Admissional','Anual','Bienal','Trienal'],r?.period||'Anual')}</select>
+  <label>Último treinamento</label><input name="ultimo" type="date" value="${r?.ultimo||''}">
+  <label>Vencimento <em>*</em></label><input name="venc" type="date" value="${r?.venc||''}" required>`,
+  save:(f,r)=>({...(r||{}),nr:f.nr,carga:f.carga,period:f.period,ultimo:f.ultimo,venc:f.venc}),btn:'Salvar'},
+ eso:{title:'Novo documento eSocial',sub:'Gestão do eSocial e Laudos · eventos S-2220 / S-2240',
+  fields:r=>`
+  <label>Documento / Laudo técnico <em>*</em></label><input name="doc" placeholder="ex: LTCAT" value="${esc(r?.doc)}" required>
+  <label>Evento eSocial relacionado <em>*</em></label><input name="evento" placeholder="ex: S-2240" value="${esc(r?.evento)}" required>
+  <label>Responsável técnico / Registro</label><input name="resp" placeholder="ex: Eng. Seg. CREA 12345" value="${esc(r?.resp)}">
+  <label>ART / RRT Nº</label><input name="art" placeholder="ex: ART 1234567" value="${esc(r?.art)}">
+  <label>Data de emissão / Análise crítica</label><input name="emissao" type="date" value="${r?.emissao||''}">
+  <label>Próxima revisão</label><input name="rev" type="date" value="${r?.rev||''}">
+  <label>Status da documentação</label><select name="status"><option value="">— Selecionar —</option>${sel(['Vigente','Atualizado','A Revisar'],r?.status)}</select>`,
+  save:(f,r)=>({...(r||{}),doc:f.doc.trim(),evento:f.evento.trim(),resp:f.resp,art:f.art,emissao:f.emissao,rev:f.rev,status:f.status}),btn:'Salvar'}
+};
+let cur=null;
+function showOv(){$('#ov').classList.add('on');$('#ov').scrollTop=0;document.body.style.overflow='hidden'}
+function openForm(kind,id){
+ const F=FORMS[kind],r=id!=null?S[kind].find(x=>sameId(x.id,id)):null;cur={kind,id,r};
+ $('#modal').innerHTML=`<form id="frm"><div class="mh"><div><h3>${r?'Editar registro':F.title}</h3><div class="ms">${F.sub}</div></div><button type="button" class="x" data-close>×</button></div>${F.fields(r)}<div class="mf"><button type="button" class="b1" data-close>Cancelar</button><button class="b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>${F.btn.toUpperCase()}</button></div></form>`;
+ showOv();
+ const frm=$('#frm');
+ if(kind==='gro'){
+  const upd=()=>{const n=(+frm.sev.value[0])*(+frm.prob.value[0]),c=classe(n);const nv=$('#nv');nv.className='ro '+c.c;nv.textContent=`${n} · ${c.t}`;$('#ac').textContent=c.a};
+  frm.sev.onchange=frm.prob.onchange=upd;
+  const tick=()=>{const c=$('#clk');if(!c)return;const d=new Date();c.textContent=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR');setTimeout(tick,1000)};tick();
+  try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{const g=$('#gps');g&&(g.textContent=p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4))},()=>{},{timeout:4000})}catch(e){}
+ }
+ frm.onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(frm));const{kind,r}=cur;const obj=FORMS[kind].save(f,r);
+  try{
+   if(r){await API.update(kind,obj);await logEvt(`Editado · ${NAMEOF[kind](obj)}`)}
+   else{const c=await API.create(kind,obj);await logEvt(`Novo ${NOUN[kind]} · ${NAMEOF[kind](c||obj)}`)}
+   closeModal();await refresh([kind,'log']);toast(r?'Registro atualizado':'Registro salvo');
+  }catch(err){toast('Erro ao salvar: '+err.message)}};
+}
+const NAMEOF={gro:r=>r.setor,plano:r=>r.setor,trein:r=>r.nr,eso:r=>r.doc};
+const NOUN={gro:'risco',plano:'item do plano',trein:'treinamento',eso:'documento'};
+const logEvt=t=>API.create('log',{texto:t,ts:Date.now(),autor:USER?USER.email:''});
+async function refresh(ks){for(const k of ks)S[k]=await API.list(k);renderAll()}
+function askDelete(kind,id){
+ const r=S[kind].find(x=>sameId(x.id,id));if(!r)return;cur=null;
+ $('#modal').innerHTML=`<div class="mh"><div><h3>Excluir registro?</h3><div class="ms">${esc(NAMEOF[kind](r))} · esta ação não pode ser desfeita.</div></div><button type="button" class="x" data-close>×</button></div><div class="mf"><button type="button" class="b1" data-close>Cancelar</button><button type="button" class="b2" id="okDel" style="background:var(--red);color:#fff">EXCLUIR</button></div>`;
+ showOv();
+ $('#okDel').onclick=async()=>{try{await API.remove(kind,r.id);await logEvt(`Excluído · ${NAMEOF[kind](r)}`);closeModal();await refresh([kind,'log']);toast('Registro excluído')}catch(err){toast('Erro ao excluir: '+err.message)}};
+}
+function closeModal(){$('#ov').classList.remove('on');document.body.style.overflow='';cur=null}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* global actions */
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]');if(a){openForm(a.dataset.add);return}
+ const ed=e.target.closest('[data-edit]');if(ed){const[k,i]=ed.dataset.edit.split(':');openForm(k,i);return}
+ const dl=e.target.closest('[data-del]');if(dl){const[k,i]=dl.dataset.del.split(':');askDelete(k,i)}
+});
+$('#btnReg').onclick=()=>openForm({plano:'plano',trein:'trein',eso:'eso'}[tab]||'gro');
+
+/* ferramentas de dados */
+$('#bReset').onclick=async()=>{if(API_BASE||isSb()||isPhp()){toast('Disponível só no modo local');return}Local.save(seed());await boot();toast('Exemplo restaurado')};
+
+function renderAll(){renderTabs();renderGro();renderPlano();renderTrein();renderEso();if(tab==='ind')drawCharts()}
+async function boot(){try{for(const k of COLS)S[k]=await API.list(k)}catch(err){toast('Falha ao carregar: '+err.message)}renderAll()}
+/* =====================================================================
+   AUTENTICAÇÃO
+   Modo demonstração (padrão): contas guardadas no navegador. Serve para
+   testar o fluxo, NÃO é seguro para uso real.
+   Modo real: preencha SUPABASE_URL e SUPABASE_ANON_KEY (Supabase Auth).
+   Aí o login com Google e o cadastro por e-mail passam a ser reais.
+   Passos no painel do Supabase: Authentication > Providers > Google
+   (cole o Client ID/Secret do Google Cloud) e, em URL Configuration, o
+   endereço do seu site.
+   ===================================================================== */
+const SUPABASE_URL='https://ljwxykiyiumvtzwrhrbh.supabase.co';       // ex.: 'https://xxxx.supabase.co'
+const SUPABASE_ANON_KEY='sb_publishable_Syz7p8GFKBrf1jHEaQ7jQw_pLcHiRTV';  // chave "anon public"
+const COBRANCA=true;          // true = teste grátis + cobrança (só no modo Supabase). false = desliga tudo
+const VALOR_TXT='R$ 20,00';   // texto mostrado ao usuário (o valor real é cobrado pelo servidor: veja VALOR_PAGAMENTO)
+const DIAS_ACESSO_TXT='30 dias';
+const PAY_POLL_MS=4000;
+const GOOGLE_LOGIN=false;     // true = mostra o botão "Continuar com Google" (exige configurar o Google no Supabase)
+const API_PHP='';             // ex.: 'api/index.php'  (modo PHP + MySQL, veja a pasta necton-sentinela-php)
+const SB_JS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+let USER=null, TOKEN=null, sb=null;
+const ptErr=m=>{m=String(m||'');
+ if(/Invalid login credentials/i.test(m))return 'E-mail ou senha incorretos.';
+ if(/Email not confirmed/i.test(m))return 'E-mail ainda não confirmado. Abra o e-mail que enviamos e clique no link de confirmação (veja também o spam).';
+ if(/already registered|already been registered/i.test(m))return 'Este e-mail já está cadastrado. Use "Entrar".';
+ if(/rate limit|too many/i.test(m))return 'Muitas tentativas ou e-mails enviados. Aguarde alguns minutos e tente de novo.';
+ if(/Password should be at least/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+ if(/Unable to validate email|invalid format/i.test(m))return 'Informe um e-mail válido.';
+ if(/Failed to fetch|NetworkError/i.test(m))return 'Sem conexão com o servidor. Verifique a internet.';
+ return m;};
+const AK='necton-auth-accounts', SK='necton-auth-session';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const MEMACC={a:null,s:null};
+const accs=()=>lsGet(AK,MEMACC.a||[]);
+const setAccs=a=>{MEMACC.a=a;lsSet(AK,a)};
+const sha=async(pw,salt)=>{try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent(salt+pw)))}};
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pub=a=>({id:a.id,email:a.email,nome:a.nome,cargo:a.cargo||'',empresa:a.empresa||'',provider:a.provider,avatar:a.avatar||''});
+const mapSb=u=>({id:u.id,email:u.email,nome:u.user_metadata?.nome||u.user_metadata?.full_name||u.user_metadata?.name||u.email.split('@')[0],cargo:u.user_metadata?.cargo||'',empresa:u.user_metadata?.empresa||'',provider:u.app_metadata?.provider||'email',avatar:u.user_metadata?.avatar_url||''});
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+const AUTH={
+ mode:SUPABASE_URL&&SUPABASE_ANON_KEY?'supabase':(API_PHP?'php':'local'),
+ async init(){
+  if(this.mode==='php'){window.__cfg=await php('GET','auth',{a:'config'}).catch(()=>({}));const j=await php('GET','auth',{a:'me'});return j.user||null}
+  if(this.mode==='supabase'){
+   await (async()=>{if(window.supabase)return;for(const u of SB_JS){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>{sc.remove();no()};document.head.appendChild(sc)});if(window.supabase)return}catch(e){}}throw new Error('Não foi possível carregar a biblioteca do Supabase. Verifique a internet.')})();
+   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+   sb.auth.onAuthStateChange((ev,ses)=>{TOKEN=ses?.access_token||null;if(ev==='SIGNED_OUT'&&USER){USER=null;showLogin()}});
+   const{data}=await sb.auth.getSession();TOKEN=data.session?.access_token||null;
+   return data.session?mapSb(data.session.user):null;
+  }
+  const id=lsGet(SK,MEMACC.s);const a=accs().find(x=>x.id===id);return a?pub(a):null;
+ },
+ async signUp({nome,email,senha}){
+  if(this.mode==='php')return{user:(await php('POST','auth',{a:'register',body:{nome,email,senha}})).user};
+  if(this.mode==='supabase'){
+   const{data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw new Error(ptErr(error.message));
+   if(!data.session)return{confirm:true};
+   TOKEN=data.session.access_token;return{user:mapSb(data.user)};
+  }
+  const list=accs();if(list.some(a=>a.email===email))throw new Error('Este e-mail já está cadastrado. Use "Entrar".');
+  const salt=uid(),a={id:uid(),email,nome,salt,hash:await sha(senha,salt),provider:'email'};list.push(a);setAccs(list);MEMACC.s=a.id;lsSet(SK,a.id);return{user:pub(a)};
+ },
+ async signIn({email,senha}){
+  if(this.mode==='php')return(await php('POST','auth',{a:'login',body:{email,senha}})).user;
+  if(this.mode==='supabase'){const{data,error}=await sb.auth.signInWithPassword({email,password:senha});if(error)throw new Error(ptErr(error.message));TOKEN=data.session.access_token;return mapSb(data.user)}
+  const a=accs().find(x=>x.email===email);
+  if(!a||a.provider==='google'&&!a.hash)throw new Error(a?'Esta conta usa o Google. Clique em "Continuar com Google".':'E-mail ou senha incorretos.');
+  if(await sha(senha,a.salt)!==a.hash)throw new Error('E-mail ou senha incorretos.');
+  MEMACC.s=a.id;lsSet(SK,a.id);return pub(a);
+ },
+ async google(demo){ // demo={nome,email} só no modo local
+  if(this.mode==='supabase'){const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;return null}
+  const list=accs();let a=list.find(x=>x.email===demo.email);
+  if(!a){a={id:uid(),email:demo.email,nome:demo.nome,provider:'google'};list.push(a);setAccs(list)}
+  MEMACC.s=a.id;lsSet(SK,a.id);return pub(a);
+ },
+ async reset(email){
+  if(this.mode==='php')return 'admin';
+  if(this.mode==='supabase'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw new Error(ptErr(error.message));return true}
+  const a=accs().find(x=>x.email===email);if(!a)throw new Error('Nenhuma conta com este e-mail.');
+  return false; // modo demo não envia e-mail
+ },
+ async signOut(){if(this.mode==='php'){await php('POST','auth',{a:'logout',body:{}})}if(this.mode==='supabase'){await sb.auth.signOut()}MEMACC.s=null;lsSet(SK,null);TOKEN=null},
+ async updateProfile(p){
+  if(this.mode==='php')return(await php('POST','auth',{a:'profile',body:p})).user;
+  if(this.mode==='supabase'){const{data,error}=await sb.auth.updateUser({data:p});if(error)throw error;return mapSb(data.user)}
+  const list=accs(),i=list.findIndex(x=>x.id===USER.id);if(i<0)throw new Error('Conta não encontrada');list[i]={...list[i],...p};setAccs(list);return pub(list[i]);
+ }
+};
+
+/* ---------- tela de login ---------- */
+let LT='in';
+const lmsg=(t,c)=>{const m=$('#lmsg');m.textContent=t||'';m.className=c||''};
+function setLT(t){LT=t;$$('[data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===t));
+ $('#rowNome').hidden=$('#rowConf').hidden=t!=='up';$('#lSubmit').textContent=t==='up'?'CRIAR CONTA':'ENTRAR';
+ $('#bForgot').hidden=t==='up';$('#lTitle').textContent=t==='up'?'Crie sua conta':'Acesse sua conta';
+ $('#fLogin').senha.autocomplete=t==='up'?'new-password':'current-password';lmsg('')}
+function showLogin(){
+ resetBilling();
+ document.querySelector('.app').hidden=true;$('#pmenu').classList.remove('on');
+ $('#loginLogo').src=$('.logo img').src;$('#login').classList.add('on');document.body.style.overflow='';
+ const n=$('#demoNote');n.hidden=AUTH.mode!=='local';
+ n.textContent='Modo demonstração: as contas ficam só neste navegador e o login com Google é simulado. Para login real, configure o Supabase (veja SUPABASE_URL no código).';
+ $('#fLogin').reset();setLT('in');
+ $('#bGoogle').hidden=!GOOGLE_LOGIN;document.querySelector('.or').hidden=!GOOGLE_LOGIN;
+ if(GOOGLE_LOGIN)setupGoogle();
+}
+async function setupGoogle(){
+ if(!GOOGLE_LOGIN||AUTH.mode!=='php')return;
+ const b=$('#bGoogle'),or=document.querySelector('.or'),hide=()=>{b.hidden=true;or.hidden=true};
+ const id=window.__cfg&&window.__cfg.google_client_id;
+ if(!id){hide();return}
+ if(!(window.google&&google.accounts)){await new Promise(ok=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc)})}
+ if(!(window.google&&google.accounts)){hide();return}
+ b.hidden=true;let box=$('#gsiBox');if(!box){box=document.createElement('div');box.id='gsiBox';box.style.cssText='display:flex;justify-content:center;min-height:44px';b.after(box)}
+ google.accounts.id.initialize({client_id:id,callback:async r=>{try{const j=await php('POST','auth',{a:'google',body:{credential:r.credential}});await enter(j.user)}catch(e){lmsg(e.message||String(e),'err')}}});
+ google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'continue_with',locale:'pt-BR',width:Math.min(360,box.clientWidth||360)});
+}
+async function enter(u){
+ USER=u;Local.cache=null;$('#login').classList.remove('on');document.querySelector('.app').hidden=false;
+ tab='gro';renderProfile();
+ const livre=await gate();
+ startWatch();
+ if(!livre)return;                       // teste acabou: mostra o bloqueio e NÃO carrega os dados
+ await boot();
+ if(ACC&&ACC.em_teste&&!ACC.boas_vindas)showWelcome();
+}
+$$('[data-lt]').forEach(b=>b.onclick=()=>setLT(b.dataset.lt));
+$('#eye').onclick=()=>{const i=$('#fLogin').senha;i.type=i.type==='password'?'text':'password'};
+let busy=false;
+async function guard(fn){if(busy)return;busy=true;const b=$('#lSubmit');b.disabled=true;try{await fn()}catch(e){lmsg(e.message||String(e),'err')}finally{busy=false;b.disabled=false}}
+$('#fLogin').onsubmit=e=>{e.preventDefault();guard(async()=>{
+ const f=Object.fromEntries(new FormData(e.target));const email=(f.email||'').trim().toLowerCase(),senha=f.senha||'';
+ if(!validEmail(email))throw new Error('Informe um e-mail válido.');
+ if(senha.length<6)throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+ if(LT==='up'){
+  const nome=(f.nome||'').trim();if(nome.length<2)throw new Error('Informe seu nome.');
+  if(senha!==f.conf)throw new Error('As senhas não conferem.');
+  const r=await AUTH.signUp({nome,email,senha});
+  if(r.confirm){lmsg('Conta criada! Enviamos um e-mail de confirmação. Confirme e depois clique em "Entrar".','ok');setLT('in');lmsg('Conta criada! Enviamos um e-mail de confirmação. Confirme e depois clique em "Entrar".','ok');return}
+  await enter(r.user);
+ }else{await enter(await AUTH.signIn({email,senha}))}
+})};
+$('#bForgot').onclick=()=>guard(async()=>{
+ const email=($('#fLogin').email.value||'').trim().toLowerCase();if(!validEmail(email))throw new Error('Digite seu e-mail acima para redefinir a senha.');
+ const sent=await AUTH.reset(email);
+ if(sent==='admin'){lmsg('Para redefinir a senha, fale com o administrador do sistema.');return}
+ lmsg(sent?'Enviamos um link de redefinição para o seu e-mail.':'Modo demonstração: não há envio de e-mail. Com o Supabase configurado, o link é enviado de verdade.',sent?'ok':'');
+});
+$('#bGoogle').onclick=()=>guard(async()=>{
+ if(AUTH.mode==='supabase'){await AUTH.google();return}
+ // modo demonstração: simula a escolha de conta Google
+ cur=null;$('#modal').innerHTML=`<form id="gdemo"><div class="mh"><div><h3>Entrar com o Google</h3><div class="ms">SIMULAÇÃO · modo demonstração. Com o Supabase configurado, aqui abre a tela real do Google.</div></div><button type="button" class="x" data-close>×</button></div>
+  <label>Nome</label><input name="nome" placeholder="ex: Maria Silva" required><label>E-mail Google</label><input name="email" type="email" placeholder="voce@gmail.com" required>
+  <div class="mf"><button type="button" class="b1" data-close>Cancelar</button><button class="b2">CONTINUAR</button></div></form>`;
+ showOv();
+ $('#gdemo').onsubmit=async ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));try{const u=await AUTH.google({nome:f.nome.trim(),email:f.email.trim().toLowerCase()});closeModal();await enter(u)}catch(err){toast(err.message)}};
+});
+
+/* ---------- perfil (canto superior direito) ---------- */
+const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const avatarHTML=u=>u.avatar?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:esc(initials(u.nome));
+function renderProfile(){
+ const u=USER;$('#btnProfile').innerHTML=avatarHTML(u);
+ const prov=u.provider==='google'?'Google':'E-mail';
+ $('#pmenu').innerHTML=`<div class="pm-h"><div class="pav">${avatarHTML(u)}</div><div><div class="pm-n">${esc(u.nome)}</div><div class="pm-e">${esc(u.email)}</div><span class="tag t-cy pm-p">${prov}</span></div></div>
+  ${u.cargo||u.empresa?`<div class="pm-x" style="padding-top:10px">${esc([u.cargo,u.empresa].filter(Boolean).join(' · '))}</div>`:''}
+  ${billInfo()}${payBtn()}
+  <button class="pm-i" data-pm="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar perfil</button>
+  <button class="pm-i out" data-pm="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sair</button>`;
+}
+const pm=$('#pmenu'),pb=$('#btnProfile');
+const closePm=()=>{pm.classList.remove('on');pb.setAttribute('aria-expanded','false')};
+pb.onclick=e=>{e.stopPropagation();const on=!pm.classList.contains('on');pm.classList.toggle('on',on);pb.setAttribute('aria-expanded',on)};
+document.addEventListener('click',e=>{if(!e.target.closest('#pmenu'))closePm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePm()});
+pm.addEventListener('click',async e=>{const b=e.target.closest('[data-pm]');if(!b)return;closePm();
+ if(b.dataset.pm==='out'){await doLogout();return}
+ openProfile();
+});
+function openProfile(){
+ const u=USER;cur=null;
+ $('#modal').innerHTML=`<form id="fprof"><div class="mh"><div><h3>Editar perfil</h3><div class="ms">Conta ${u.provider==='google'?'Google':'de e-mail'} · o e-mail não pode ser alterado aqui.</div></div><button type="button" class="x" data-close>×</button></div>
+  <label>Nome completo</label><input name="nome" value="${esc(u.nome)}" required>
+  <label>E-mail</label><input value="${esc(u.email)}" disabled>
+  <label>Cargo / Função</label><input name="cargo" placeholder="ex: Técnico de Segurança do Trabalho" value="${esc(u.cargo)}">
+  <label>Empresa</label><input name="empresa" placeholder="ex: Necton Brasil" value="${esc(u.empresa)}">
+  <div class="mf"><button type="button" class="b1" data-close>Cancelar</button><button class="b2">SALVAR</button></div></form>`;
+ showOv();
+ $('#fprof').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  try{USER=await AUTH.updateProfile({nome:f.nome.trim(),cargo:f.cargo.trim(),empresa:f.empresa.trim()});renderProfile();closeModal();toast('Perfil atualizado')}catch(err){toast('Erro: '+err.message)}};
+}
+
+/* =====================================================================
+   EXPORTAÇÃO EM PDF  (por aba ou relatório completo)
+   Abre a janela de impressão do navegador já com o relatório pronto:
+   escolha "Salvar como PDF" no destino. Funciona no celular e no PC.
+   ===================================================================== */
+const REP_NAMES={gro:'GRO',plano:'Plano de Ação',ind:'Indicadores',trein:'Treinamentos',eso:'eSocial'};
+function repTable(cols,rows){
+ return `<table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
+ (rows.length?rows.map((r,i)=>`<tr>${cols.map(c=>{const v=typeof c[1]==='function'?c[1](r,i):r[c[1]];return `<td>${esc(v)===''?'—':esc(v)}</td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="e">Nenhum registro.</td></tr>`)+'</tbody></table>';
+}
+function pdfSvg(id){
+ const el=document.getElementById(id).cloneNode(true);
+ el.querySelectorAll('[data-i],#cur,#d1,#d2').forEach(n=>n.remove());
+ el.removeAttribute('style');el.setAttribute('width','100%');
+ return el.outerHTML.replace(/var\(--cy\)/g,'#0891b2').replace(/var\(--red\)/g,'#dc2626').replace(/var\(--blue\)/g,'#2563eb').replace(/var\(--grn\)/g,'#16a34a').replace(/var\(--bg\)/g,'#ffffff').replace(/#1d2b42/g,'#cbd5e1');
+}
+function repSection(kind){
+ const K=(t,v)=>`<div class="k"><b>${v}</b><span>${t}</span></div>`;
+ if(kind==='gro'){
+  const all=S.gro,list=all.filter(r=>FILTRO==='Todos'||r.grupo===FILTRO);
+  const lv=r=>nivel(r.sev,r.prob),crit=all.filter(r=>lv(r)>=7).length,mod=all.filter(r=>lv(r)>=3&&lv(r)<=6).length,exp=all.reduce((a,r)=>a+(+r.exp||0),0);
+  return{title:'Inventário de Riscos · GRO',sub:`Matriz de Risco · Severidade × Probabilidade · ${list.length} item(ns)`+(FILTRO!=='Todos'?` · Filtro: ${FILTRO}`:''),
+   kpis:K('Riscos mapeados',all.length)+K('Riscos críticos',crit)+K('Riscos moderados',mod)+K('Trab. expostos',exp),
+   html:repTable([['Item',(r,i)=>i+1],['Setor / Processo','setor'],['Cargo / GHE','cargo'],['Nº Exp.','exp'],['Perigo / Fonte','perigo'],['Grupo','grupo'],['Agravo','agravo'],['Tipo','tipo'],['Medidas de controle','medidas'],['Sev','sev'],['Prob','prob'],['Nível · Classificação',r=>lv(r)+' · '+classe(lv(r)).t],['Ação requerida','acao'],['eSocial (T.24)','esocial'],['Limite de tolerância','limite'],['Valor medido','valor'],['Insal./Peric.','insal'],['Aposent. esp.','apos'],['CA EPI/EPC','ca'],['Registro',r=>fmtD(r.reg)]],list)};
+ }
+ if(kind==='plano'){
+  const t=S.plano.reduce((a,r)=>a+(+r.custo||0),0);
+  return{title:'Plano de Ação (NR-1.5.5.2)',sub:`Hierarquia de Controles · EPC / Engenharia / Administrativo · ${S.plano.length} item(ns)`,
+   kpis:K('Itens',S.plano.length)+K('Em andamento',S.plano.filter(r=>r.status==='Em Andamento').length)+K('Concluídos',S.plano.filter(r=>r.status==='Concluído').length)+K('Custo total',brl(t)),
+   html:repTable([['Item',(r,i)=>i+1],['Setor / GHE','setor'],['Risco associado','risco'],['Medida de prevenção','medida'],['Hierarquia','hier'],['Responsável','resp'],['Prazo inicial',r=>fmtD(r.ini)],['Prazo limite',r=>fmtD(r.lim)],['Status','status'],['Custo',r=>brl(r.custo)]],S.plano)};
+ }
+ if(kind==='trein'){
+  const st=S.trein.map(r=>trStatus(r.venc)[0]),n=x=>st.filter(v=>v===x).length;
+  return{title:'Matriz de Capacitação e Treinamentos',sub:`NR aplicáveis · reciclagem e vencimentos · ${S.trein.length} registro(s)`,
+   kpis:K('Registros',S.trein.length)+K('Válidos',n('Válido'))+K('A vencer',n('A Vencer'))+K('Vencidos',n('Vencido')),
+   html:repTable([['NR / Treinamento','nr'],['Carga horária','carga'],['Periodicidade','period'],['Último treinamento',r=>fmtD(r.ultimo)],['Vencimento',r=>fmtD(r.venc)],['Status',r=>trStatus(r.venc)[0]]],S.trein)};
+ }
+ if(kind==='eso'){
+  const n=x=>S.eso.filter(r=>r.status===x).length;
+  return{title:'Laudos Técnicos e Eventos eSocial (S-2220 / S-2240)',sub:`Documentos, registros profissionais e revisões · ${S.eso.length} registro(s)`,
+   kpis:K('Documentos',S.eso.length)+K('Vigentes',n('Vigente'))+K('Atualizados',n('Atualizado'))+K('A revisar',n('A Revisar')),
+   html:repTable([['Documento / Laudo','doc'],['Evento eSocial','evento'],['Responsável técnico','resp'],['ART / Registro','art'],['Emissão / Análise',r=>fmtD(r.emissao)],['Próxima revisão',r=>fmtD(r.rev)],['Status','status']],S.eso)};
+ }
+ // indicadores
+ drawCharts();const I=IND;
+ return{title:'Indicadores',sub:'Taxa de Frequência (TF) e Gravidade (TG) · Inspeções e Treinamentos (proativos)',kpis:'',
+  html:`<div class="charts"><figure><figcaption>Taxa de Frequência (TF) &amp; Gravidade (TG)</figcaption>${pdfSvg('ch1')}<div class="lg"><i style="background:#0891b2"></i>Taxa de Frequência <i style="background:#dc2626"></i>Taxa de Gravidade</div></figure>
+  <figure><figcaption>Inspeções &amp; Treinamentos (proativos)</figcaption>${pdfSvg('ch2')}<div class="lg"><i style="background:#2563eb"></i>Inspeções Realizadas <i style="background:#16a34a"></i>Horas de Treinamento</div></figure></div>`+
+  repTable([['Mês',(r,i)=>I.meses[i]],['Taxa de Frequência',(r,i)=>I.tf[i]],['Taxa de Gravidade',(r,i)=>I.tg[i]],['Inspeções realizadas',(r,i)=>I.insp[i]],['Horas de treinamento',(r,i)=>I.horas[i]]],I.meses)};
+}
+function buildReport(kinds){
+ const now=new Date(),when=now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const logo=document.querySelector('.logo img')?.src||'';
+ const secs=kinds.map((k,i)=>{const r=repSection(k);return `<section class="${i?'pb':''}"><h2>${esc(r.title)}</h2><p class="sub">${esc(r.sub)}</p>${r.kpis?`<div class="ks">${r.kpis}</div>`:''}${r.html}</section>`}).join('');
+ return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Necton Sentinela</title><style>
+ @page{size:A4 landscape;margin:10mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .top{display:flex;align-items:center;gap:14px;background:#0a1220;color:#fff;padding:8px 12px;border-radius:4px;margin-bottom:12px}
+ .top img{height:40px;border-radius:3px}.top .t{font-size:14px;font-weight:700}.top .m{font-size:9px;color:#9fb0c6;margin-top:3px}
+ h2{font-size:14px;margin:0 0 2px;color:#0a1220}.sub{margin:0 0 8px;color:#64748b;font-size:9px}
+ .pb{break-before:page}
+ .ks{display:flex;gap:8px;margin-bottom:10px}.k{border:1px solid #cbd5e1;border-radius:4px;padding:6px 10px;min-width:100px;background:#f8fafc}
+ .k b{display:block;font-size:14px;color:#0e7490}.k span{font-size:8px;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+ table{width:100%;border-collapse:collapse;table-layout:auto}
+ thead{display:table-header-group}
+ th{background:#0e7490;color:#fff;text-align:left;font-size:8px;padding:5px 5px;text-transform:uppercase;letter-spacing:.3px;border:1px solid #0e7490}
+ td{padding:5px;border:1px solid #cbd5e1;vertical-align:top;word-break:break-word;font-size:8.5px}
+ tr{break-inside:avoid}tbody tr:nth-child(even) td{background:#f8fafc}
+ .e{text-align:center;color:#64748b;padding:14px}
+ .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+ figure{margin:0;border:1px solid #cbd5e1;border-radius:4px;padding:8px}figcaption{font-weight:700;margin-bottom:4px;font-size:10px}
+ svg text{fill:#475569;font-family:Arial,sans-serif;font-size:9px}
+ .lg{text-align:center;font-size:9px;margin-top:4px}.lg i{display:inline-block;width:10px;height:6px;margin:0 4px 0 10px}
+ .foot{margin-top:12px;color:#64748b;font-size:8px;border-top:1px solid #cbd5e1;padding-top:6px}
+ </style></head><body>
+ <div class="top">${logo?`<img src="${logo}" alt="">`:''}<div><div class="t">NECTON SENTINELA</div><div class="m">${kinds.length>1?'Relatório completo':esc(REP_NAMES[kinds[0]])} · gerado em ${when}${USER?' · '+esc(USER.nome)+(USER.empresa?' · '+esc(USER.empresa):''):''}</div></div></div>
+ ${secs}
+ <div class="foot">Necton Sentinela · Plataforma de diagnóstico, riscos ocupacionais e conformidade eSocial · documento gerado automaticamente em ${when}.</div>
+ </body></html>`;
+}
+function exportPDF(kinds){
+ kinds=[].concat(kinds);
+ let html;try{html=buildReport(kinds)}catch(err){toast('Erro ao gerar o PDF: '+err.message);return}
+ const old=document.title,name='Necton Sentinela - '+(kinds.length>1?'Relatório completo':REP_NAMES[kinds[0]])+' - '+todayISO();
+ const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;left:-9999px;top:0;width:1120px;height:800px;border:0';
+ const done=()=>{document.title=old;setTimeout(()=>fr.remove(),500)};
+ fr.onload=()=>{try{document.title=name;fr.contentWindow.focus();fr.contentWindow.onafterprint=done;fr.contentWindow.print();setTimeout(()=>{document.title=old},4000);setTimeout(()=>fr.remove(),120000)}catch(err){done();toast('Não foi possível abrir a impressão')}};
+ fr.srcdoc=html;document.body.appendChild(fr);
+ toast('No destino da impressão, escolha "Salvar como PDF"');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(b)exportPDF(b.dataset.pdf)});
+$('#bPdfTab').onclick=()=>exportPDF(tab);
+$('#bPdfAll').onclick=()=>exportPDF(['gro','plano','ind','trein','eso']);
+
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* =====================================================================
+   TESTE GRÁTIS (5 dias) + COBRANÇA PIX
+   A regra de verdade fica no BANCO (necton-sentinela-cobranca.sql): passados os
+   5 dias sem pagamento, o próprio Supabase recusa ler/gravar os dados.
+   Esta parte só mostra as mensagens e a tela de pagamento.
+   ===================================================================== */
+let ACC=null, payPoll=null, payTick=0, payBase=null, payBusy=false, watch=null, watchBound=false;
+const billOn=()=>COBRANCA&&AUTH.mode==='supabase';
+const fmtDT=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}};
+const fmtDay=iso=>{try{return new Date(iso).toLocaleDateString('pt-BR')}catch(e){return ''}};
+
+async function accStatus(){
+ if(!billOn())return{ativo:true,livre:true};
+ const{data,error}=await sb.rpc('meu_acesso');
+ if(error||!data||data.logado===false)throw new Error(error?error.message:'sem dados');
+ return data;
+}
+async function gate(){
+ try{ACC=await accStatus()}catch(e){ACC=null;console.warn('Cobrança indisponível (rodou o arquivo necton-sentinela-cobranca.sql?)',e)}
+ renderProfile();renderTrial();
+ if(ACC&&ACC.ativo===false){showPaywall(false);return false}
+ hidePaywall();return true;
+}
+function resetBilling(){ACC=null;hidePaywall();const t=$('#trialBar');if(t)t.remove()}
+async function doLogout(){try{await AUTH.signOut()}catch(err){}USER=null;Local.cache=null;['gro','plano','trein','eso','log'].forEach(k=>S[k]=[]);showLogin()}
+
+function renderTrial(){
+ let el=$('#trialBar');
+ if(!ACC||!ACC.em_teste){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='trialBar';document.querySelector('main').prepend(el)}
+ const d=ACC.dias_restantes;
+ el.className=d<=1?'warn':'';
+ el.innerHTML=`<span><b>Teste gratuito</b> · ${d<=1?'último dia':'restam '+d+' dias'}</span><button data-pay>Pagar ${VALOR_TXT}</button>`;
+}
+function billInfo(){
+ if(!billOn()||!ACC)return '';
+ let t='';
+ if(ACC.isento)t='Acesso livre';
+ else if(ACC.pago)t='Acesso ativo até '+fmtDay(ACC.acesso_ate);
+ else if(ACC.em_teste)t='Teste gratuito: '+(ACC.dias_restantes<=1?'último dia':ACC.dias_restantes+' dias restantes');
+ return t?`<div class="pm-x" style="padding-top:10px">${esc(t)}</div>`:'';
+}
+function payBtn(){
+ if(!billOn()||!ACC||ACC.isento)return '';
+ return `<button class="pm-i pay" data-pay><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagar / renovar acesso</button>`;
+}
+
+/* ---- boas-vindas (aparece uma única vez, no primeiro login) ---- */
+async function showWelcome(){
+ cur=null;
+ $('#modal').innerHTML=`<div class="mh"><div><h3>Bem-vindo ao Necton Sentinela!</h3></div><button type="button" class="x" data-close>×</button></div>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Você terá <b>${ACC.dias_teste||5} dias gratuitos</b> para experimentar o aplicativo.</p>
+  <p style="font-size:14px;line-height:1.6;color:var(--mut);margin-top:10px">Quando esse período acabar, a sessão gratuita termina. Para continuar usando (cadastrar riscos, gerar PDF e imprimir documentos), será necessário fazer um depósito de <b style="color:var(--txt)">${VALOR_TXT}</b> via PIX.</p>
+  <div class="meta" style="margin-top:14px">Seu teste termina em <b style="color:var(--txt)">${fmtDT(ACC.teste_fim)}</b></div>
+  <div class="mf"><button type="button" class="b2" data-close>COMEÇAR</button></div>`;
+ showOv();
+ try{await sb.rpc('marcar_boas_vindas');ACC.boas_vindas=true}catch(e){}
+}
+
+/* ---- tela de pagamento ---- */
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function stopPoll(){if(payPoll){clearInterval(payPoll);payPoll=null}}
+function hidePaywall(){stopPoll();const w=$('#paywall');if(w)w.classList.remove('on')}
+function showPaywall(voluntary,erro){
+ stopPoll();payBase=ACC?ACC.pago_ate:null;
+ const exp=!voluntary;
+ $('#pbox').innerHTML=`<div class="lock">${LOCK}</div>
+  <h2>${exp?'Sua sessão gratuita terminou':'Pagar / renovar acesso'}</h2>
+  <p>${exp?`Seus ${(ACC&&ACC.dias_teste)||5} dias gratuitos acabaram. Para continuar utilizando o aplicativo (cadastrar riscos, gerar PDF e imprimir documentos), faça um depósito de <b style="color:var(--txt)">${VALOR_TXT}</b>.`:`Pague agora via PIX. Os dias que ainda restam do seu teste continuam valendo.`}</p>
+  ${exp?'<p style="margin-top:0">Seus dados continuam guardados e voltam assim que o pagamento for confirmado.</p>':''}
+  <div class="price"><b>${VALOR_TXT}</b><span>acesso por ${DIAS_ACESSO_TXT} · pagamento via PIX</span></div>
+  ${erro?`<div class="perr">${esc(erro)}</div>`:''}
+  <div class="row"><button class="b2" id="bPayGo">PAGAR COM PIX</button>${exp?'<button class="b1" data-pw="out">Sair da conta</button>':'<button class="b1" data-pw="close">Fechar</button>'}</div>
+  <a class="lk" href="#" data-pw="check">Já paguei? Verificar agora</a>`;
+ $('#paywall').classList.add('on');
+}
+async function pixCall(acao){
+ const ses=(await sb.auth.getSession()).data.session;
+ if(!ses)throw new Error('Sessão expirada. Entre novamente.');
+ let r;try{r=await fetch(SUPABASE_URL+'/functions/v1/pix',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ses.access_token,apikey:SUPABASE_ANON_KEY},body:JSON.stringify({acao})})}catch(e){throw new Error('Sem conexão com o servidor.')}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((j&&j.erro)||(r.status===404?'O pagamento ainda não foi ativado (função "pix" não encontrada).':'Erro '+r.status));
+ return j;
+}
+async function startPix(){
+ const b=$('#bPayGo');if(b){b.disabled=true;b.textContent='GERANDO PIX...'}
+ try{
+  const j=await pixCall('criar');
+  $('#pbox').innerHTML=`<div class="lock">${LOCK}</div><h2>Pague ${VALOR_TXT} com PIX</h2>
+   <p>Abra o app do seu banco, escolha <b style="color:var(--txt)">PIX → Ler QR Code</b> e aponte para a imagem abaixo.</p>
+   <div class="qr"><img alt="QR Code PIX" src="data:image/png;base64,${esc(j.qr_code_base64)}"></div>
+   <p style="margin-bottom:0">Ou use o <b style="color:var(--txt)">PIX Copia e Cola</b>:</p>
+   <textarea class="pixcode" id="pixCode" readonly>${esc(j.qr_code)}</textarea>
+   <div class="row"><button class="b2" data-pw="copy">COPIAR CÓDIGO</button></div>
+   <div class="wait"><i></i>Aguardando a confirmação do pagamento…</div>
+   <div class="row"><button class="b1" data-pw="check">Já paguei, verificar</button><button class="b1" data-pw="again">Gerar outro PIX</button></div>
+   <a class="lk" href="#" data-pw="${ACC&&ACC.ativo?'close':'out'}">${ACC&&ACC.ativo?'Fechar':'Sair da conta'}</a>`;
+  payTick=0;stopPoll();payPoll=setInterval(()=>checkPay(false),PAY_POLL_MS);
+ }catch(e){showPaywall(!(ACC&&ACC.ativo===false),e.message)}
+}
+async function checkPay(manual){
+ if(payBusy)return;payBusy=true;
+ try{
+  if(manual||(++payTick%3===0))await pixCall('verificar').catch(()=>{});
+  const st=await accStatus();
+  if(st.pago_ate&&st.pago_ate!==payBase){await onPaid(st);return}
+  if(manual)toast('Ainda não identificamos o pagamento. Aguarde alguns instantes.');
+ }catch(e){if(manual)toast('Não foi possível verificar agora: '+(e.message||e))}
+ finally{payBusy=false}
+}
+async function onPaid(st){
+ stopPoll();ACC=st;hidePaywall();renderProfile();renderTrial();
+ toast('Pagamento confirmado! Acesso liberado.');
+ await boot();
+}
+$('#paywall').addEventListener('click',async e=>{
+ const g=e.target.closest('#bPayGo');if(g){startPix();return}
+ const a=e.target.closest('[data-pw]');if(!a)return;e.preventDefault();
+ const k=a.dataset.pw;
+ if(k==='out')await doLogout();
+ else if(k==='close')hidePaywall();
+ else if(k==='check')checkPay(true);
+ else if(k==='again')startPix();
+ else if(k==='copy'){const t=$('#pixCode');try{await navigator.clipboard.writeText(t.value)}catch(err){t.select();document.execCommand('copy')}toast('Código copiado!')}
+});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pay]');if(p){closePm();if(ACC)showPaywall(ACC.ativo===false?false:true)}});
+
+/* ---- reconferir o acesso de tempos em tempos (para quem deixa o app aberto) ---- */
+async function recheck(){
+ if(!USER||!billOn()||$('#paywall').classList.contains('on'))return;
+ try{const st=await accStatus();ACC=st;renderProfile();renderTrial();if(!st.ativo)showPaywall(false)}catch(e){}
+}
+function startWatch(){
+ if(!billOn())return;
+ if(!watch)watch=setInterval(recheck,120000);
+ if(!watchBound){watchBound=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()})}
+}
+
+async function start(){
+ try{const u=await AUTH.init();if(u)await enter(u);else showLogin()}
+ catch(err){showLogin();lmsg('Erro ao iniciar a autenticação: '+err.message,'err')}
+}
+start();
+</script>
+</body>
+</html>
